@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "check-reporting",
+  "description": "Audit a medical manuscript against 32 EQUATOR reporting guidelines (STROBE, CONSORT, STARD, PRISMA, TRIPOD+AI, CLAIM, and risk-of-bias tools) — item-by-item PRESENT / PARTIAL / MISSING.",
+  "owner": {
+    "name": "Aperivue"
+  },
+  "plugins": [
+    {
+      "name": "check-reporting",
+      "description": "Audit a medical manuscript against 32 EQUATOR reporting guidelines (STROBE, CONSORT, STARD, PRISMA, TRIPOD+AI, CLAIM, and risk-of-bias tools) — item-by-item PRESENT / PARTIAL / MISSING.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/check-reporting"
+      ]
+    }
+  ]
+}
