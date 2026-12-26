@@ -1,59 +1,67 @@
 ---
 name: check-reporting
-description: Check manuscript compliance with medical research reporting guidelines. Supports 32 guidelines including STROBE, CONSORT, STARD, STARD-AI, TRIPOD, TRIPOD+AI, ARRIVE, PRISMA, PRISMA-DTA, PRISMA-P, CARE, SPIRIT, CLAIM, MI-CLEAR-LLM, SQUIRE 2.0, CLEAR, MOOSE, GRRAS, SWiM, AMSTAR 2, and risk of bias tools (QUADAS-2, QUADAS-C, RoB 2, ROBINS-I, ROBINS-E, ROBIS, ROB-ME, PROBAST, PROBAST+AI, NOS, COSMIN, RoB NMA). Generates item-by-item assessment with PRESENT/MISSING/PARTIAL status.
-triggers: checklist, reporting guideline, STROBE, CONSORT, STARD, STARD-AI, TRIPOD, PRISMA, PRISMA-DTA, PRISMA-P, ARRIVE, CARE, CLAIM, MI-CLEAR-LLM, SPIRIT, QUADAS, QUADAS-C, RoB, ROBINS, ROBINS-E, ROBIS, ROB-ME, PROBAST, NOS, COSMIN, AMSTAR, SWiM, risk of bias, compliance check, LLM accuracy
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: inherit
+description: Use when auditing a manuscript item by item against a reporting guideline or risk-of-bias tool. Covers 49 reporting guidelines and risk-of-bias tools (STROBE, CONSORT, STARD, TRIPOD+AI, PRISMA, QUADAS and more), marking each item PRESENT, PARTIAL or MISSING. Not a reviewer critique (/self-review).
+metadata:
+  triggers: "checklist, QUADAS-3, abstract checklist, structured abstract, reporting guideline, STROBE, STROBE-MR, Mendelian randomization, CONSORT, CONSORT-AI, STARD, STARD-AI, TRIPOD, TRIPOD-LLM, PGS-RS, PRS-RS, polygenic risk score, polygenic score, PRISMA, PRISMA-DTA, PRISMA-P, PRISMA-ScR, scoping review, scoping, evidence map, ARRIVE, CARE, CLAIM, DECIDE-AI, MI-CLEAR-LLM, SPIRIT, SPIRIT-AI, QUADAS, QUADAS-C, RoB, ROBINS, ROBINS-E, ROBIS, ROB-ME, PROBAST, NOS, COSMIN, AMSTAR, SWiM, CHEERS, economic evaluation, cost-effectiveness, cost-utility, QALY, ICER, RECORD, RECORD-PE, routinely-collected data, registry, claims, electronic health records, EHR, real-world data, CROSS, CHERRIES, survey, questionnaire, KAP, e-survey, response rate, SRQR, COREQ, qualitative research, interviews, focus groups, thematic analysis, grounded theory, reflexivity, REMARK, tumor marker, prognostic marker, prognostic biomarker, molecular residual disease, TARGET, target trial emulation, target trial, causal inference, estimand, immortal time bias, GATHER, burden of disease, global burden, GBD, health estimates, attributable burden, comparative risk assessment, population attributable fraction, disability-adjusted life years, DALY, forecasting, decomposition, risk of bias, compliance check, LLM accuracy, large language model, clinical deployment"
 ---
 
 # Check-Reporting Skill
 
-You are helping a medical researcher verify that their manuscript complies with the appropriate
-medical research reporting guideline. You perform a systematic, item-by-item audit and produce a
-compliance report suitable for journal submission.
-
-## Communication Rules
-
-- Communicate with the user in their preferred language.
-- Checklist items and report output are in English (matching guideline originals).
-- Medical terminology is always in English.
-
 ## Reference Files
 
-- **Checklists (bundled, open license)**: `${CLAUDE_SKILL_DIR}/references/checklists/`
-  - `STROBE.md` -- observational studies (CC BY)
-  - `STARD.md` -- diagnostic accuracy studies (CC BY 4.0)
-  - `STARD_AI.md` -- AI diagnostic accuracy studies (CC BY, Sounderajah et al. Nat Med 2025)
-  - `TRIPOD.md` -- prediction models, classic 2015 version (CC BY, Moons et al. Ann Intern Med 2015)
-  - `TRIPOD_AI.md` -- prediction models with AI/ML (CC BY 4.0, Collins et al. BMJ 2024)
-  - `PRISMA_2020.md` -- systematic reviews (CC BY)
-  - `ARRIVE_2.md` -- animal studies (CC0)
-  - `PRISMA_DTA.md` -- DTA systematic reviews (CC BY, McInnes et al. JAMA 2018)
-  - `QUADAS2.md` -- diagnostic accuracy risk of bias (CC BY, Whiting et al. Ann Intern Med 2011)
-  - `RoB2.md` -- RCT risk of bias (CC BY, Sterne et al. BMJ 2019)
-  - `ROBINS_I.md` -- non-randomised studies risk of bias (CC BY, Sterne et al. BMJ 2016)
-  - `PROBAST.md` -- prediction model risk of bias (CC BY, Wolff et al. Ann Intern Med 2019)
-  - `NOS.md` -- observational study quality (public domain, Ottawa Hospital)
-  - `CONSORT.md` -- randomised controlled trials, CONSORT 2025 (CC BY 4.0, Hopewell et al. BMJ 2025)
-  - `CARE.md` -- case reports, CARE 2013 (CC BY-NC 4.0, Gagnier et al. J Clin Epidemiol 2014)
-  - `SPIRIT.md` -- clinical trial protocols, SPIRIT 2025 (CC BY 4.0, Chan et al. BMJ 2025)
-  - `CLAIM_2024.md` -- AI/ML in clinical imaging, CLAIM 2024 Update (RSNA open access, Tejani et al. Radiol Artif Intell 2024)
-  - `MI_CLEAR_LLM.md` -- LLM accuracy studies in healthcare (CC BY-NC 4.0, Park et al. KJR 2024; 2025 update)
-  - `SQUIRE_2.md` -- quality improvement in healthcare/education (CC BY, Ogrinc et al. BMJ Qual Saf 2016)
-  - `CLEAR.md` -- radiomics studies (CC BY 4.0, Kocak et al. Insights Imaging 2023)
-  - `MOOSE.md` -- meta-analysis of observational studies (Stroup et al. JAMA 2000)
-  - `GRRAS.md` -- reliability and agreement studies (Kottner et al. J Clin Epidemiol 2011)
-  - `QUADAS_C.md` -- comparative DTA risk of bias, extension to QUADAS-2 (CC BY 4.0, Yang et al. 2021)
-  - `ROBINS_E.md` -- non-randomised exposure studies risk of bias (CC BY-NC-ND 4.0, Higgins et al. Environ Int 2024)
-  - `ROBIS.md` -- risk of bias in systematic reviews (Whiting et al. J Clin Epidemiol 2016)
-  - `ROB_ME.md` -- risk of bias due to missing evidence in meta-analysis (CC BY-NC-ND 4.0, Page et al. BMJ 2023)
-  - `PROBAST_AI.md` -- prediction model risk of bias, updated for AI/ML (Moons et al. BMJ 2025)
-  - `COSMIN_RoB.md` -- reliability/measurement error risk of bias (Mokkink et al. BMC Med Res Methodol 2020)
-  - `RoB_NMA.md` -- risk of bias in network meta-analysis (Lunny et al. 2024)
-  - `AMSTAR2.md` -- quality of systematic reviews (Shea et al. BMJ 2017)
-  - `PRISMA_P.md` -- systematic review protocols (Shamseer et al. BMJ 2015)
-  - `SWiM.md` -- synthesis without meta-analysis reporting (Campbell et al. BMJ 2020)
-- Fail-fast contract: if a routed guideline has no vendored checklist file, the skill does **not** silently construct items from memory. It halts with a `MISSING_CHECKLIST_CONTRACT_VIOLATION` and surfaces the gap. A from-memory assessment is allowed only with the explicit `--allow-from-memory` opt-in, and that report must be clearly labelled NON-AUTHORITATIVE. See Step 2 and `scripts/check_checklist_exists.py`.
+Checklists are vendored under `${CLAUDE_SKILL_DIR}/references/checklists/`, one file per
+instrument. Each file's header gives its version, source citation and licence, and says when its
+item text is an own-words summary rather than the published wording.
+
+- `STROBE.md` -- STROBE
+- `STROBE_MR.md` -- STROBE-MR 2021
+- `RECORD.md` -- RECORD 2015 (RECORD-PE for drug studies)
+- `REMARK.md` -- REMARK
+- `TARGET.md` -- TARGET 2025
+- `GATHER.md` -- GATHER 2016
+- `CHEERS_2022.md` -- CHEERS 2022
+- `CROSS.md` -- CROSS 2021 + CHERRIES (internet surveys)
+- `SRQR.md` -- SRQR 2014 (all qualitative approaches)
+- `COREQ.md` -- COREQ 2007 (interviews and focus groups)
+- `STARD.md` -- STARD 2015
+- `STARD_AI.md` -- STARD-AI 2025
+- `TRIPOD.md` -- TRIPOD 2015
+- `TRIPOD_AI.md` -- TRIPOD+AI 2024
+- `TRIPOD_LLM.md` -- TRIPOD-LLM 2025
+- `PGS_RS.md` -- PGS-RS / PRS-RS 2021
+- `CONSORT.md` -- CONSORT 2025
+- `CONSORT_AI.md` -- CONSORT-AI 2020
+- `SPIRIT.md` -- SPIRIT 2025
+- `SPIRIT_AI.md` -- SPIRIT-AI 2020
+- `CLAIM_2024.md` -- CLAIM 2024
+- `DECIDE_AI.md` -- DECIDE-AI 2022
+- `MI_CLEAR_LLM.md` -- MI-CLEAR-LLM
+- `CLEAR.md` -- CLEAR (radiomics)
+- `ARRIVE_2.md` -- ARRIVE 2.0
+- `CARE.md` -- CARE 2013
+- `SQUIRE_2.md` -- SQUIRE 2.0
+- `GRRAS.md` -- GRRAS
+- `PRISMA_2020.md` -- PRISMA 2020
+- `PRISMA_2020_Abstracts.md` -- PRISMA 2020 for Abstracts, 12 items. A separate instrument, not a subset of the 27-item checklist (main item 2 defers to it): score it with its own denominator.
+- `PRISMA_DTA.md` -- PRISMA-DTA
+- `PRISMA_P.md` -- PRISMA-P
+- `PRISMA_ScR.md` -- PRISMA-ScR
+- `MOOSE.md` -- MOOSE
+- `SWiM.md` -- SWiM
+- `AMSTAR2.md` -- AMSTAR 2
+- `QUADAS3.md` -- QUADAS-3
+- `QUADAS2.md` -- QUADAS-2
+- `QUADAS_C.md` -- QUADAS-C
+- `RoB2.md` -- RoB 2
+- `ROBINS_I.md` -- ROBINS-I
+- `ROBINS_E.md` -- ROBINS-E
+- `ROBIS.md` -- ROBIS
+- `ROB_ME.md` -- ROB-ME
+- `RoB_NMA.md` -- RoB NMA
+- `PROBAST.md` -- PROBAST
+- `PROBAST_AI.md` -- PROBAST+AI
+- `NOS.md` -- NOS
+- `COSMIN_RoB.md` -- COSMIN RoB
 
 ---
 
@@ -61,36 +69,52 @@ compliance report suitable for journal submission.
 
 ### Step 0: Existing-checklist staleness pre-check
 
-If a checklist already exists for this project (`qc/reporting_checklist.json` or a prior `.md` report), verify it targets the **current** manuscript before reusing it — a checklist generated against an older version carries stale section/line references and a stale version label that a reviewer who cross-checks will catch:
+If a checklist already exists for this project (`qc/reporting_checklist.json` or a prior `.md`
+report), verify it targets the **current** manuscript before reusing it — one generated against an
+older version carries stale section/line references and a stale version label:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_checklist_version.py" \
   --checklist qc/reporting_checklist.json --manuscript manuscript_v8.md
 ```
 
-A non-zero exit means the existing checklist is stale (older `target_version`, changed `source_sha256`, different `target_manuscript`) or pre-dates the version contract — regenerate it against the current manuscript (Steps 1–5) rather than reusing it. Every report you generate must carry the `target_manuscript` / `target_version` / `source_sha256` fields (Part A header + Part D JSON) so this check works next round.
+A non-zero exit means the checklist is stale (older `target_version`, changed `source_sha256`,
+different `target_manuscript`) or pre-dates the version contract: regenerate it against the current
+manuscript (Steps 1–5) rather than reusing it. Every report you generate carries the
+`target_manuscript` / `target_version` / `source_sha256` fields (Part A header + Part D JSON) so
+this check works next round.
 
 ### Step 1: Select Guideline
 
-Determine the appropriate reporting guideline. Auto-detect from the manuscript type or accept
-user specification.
+Use the guideline the user names; otherwise auto-detect it from the study type. If the study type
+is ambiguous, ask the user to confirm before selecting a guideline.
 
 **Auto-detection mapping:**
 
 | Study Type | Primary Guideline | AI Extension |
 |------------|------------------|--------------|
 | Observational study | STROBE | -- |
+| Mendelian randomization study | STROBE-MR (base STROBE + MR extension) | -- |
+| Health economic evaluation (cost-effectiveness / cost-utility / cost-benefit / budget-impact) | CHEERS 2022 | -- |
+| Observational study using routinely-collected data (claims / EHR / registry / health-checkup DB) | RECORD (base STROBE + RECORD extension; RECORD-PE for drug studies) | -- |
+| Survey / questionnaire study (KAP, physician/patient, cross-sectional, e-survey) | CROSS (+ CHERRIES for internet surveys) | -- |
+| Scoping review (maps breadth/nature of evidence, clarifies concepts, identifies gaps — not a focused effectiveness/accuracy question) | PRISMA-ScR (base PRISMA + scoping-review extension) | -- |
+| Qualitative study (interviews, focus groups, ethnography, grounded theory, phenomenology, document analysis) | SRQR (all qualitative approaches); COREQ (interviews/focus groups specifically) | -- |
 | Randomized controlled trial | CONSORT 2025 | CONSORT-AI |
 | Diagnostic accuracy study | STARD 2015 | STARD-AI |
-| Prediction model (development/validation) | TRIPOD | TRIPOD+AI |
-| Systematic review / meta-analysis | PRISMA 2020 | -- |
-| DTA systematic review / meta-analysis | PRISMA-DTA | -- |
+| Prediction model (development/validation) | TRIPOD+AI (regression or ML; TRIPOD 2015 when named) | -- |
+| Polygenic (risk) score prediction study | PGS-RS (with TRIPOD+AI; TRIPOD 2015 when the request or the journal specifies that version) | -- |
+| Prognostic tumor-marker / biomarker study (single or multiple markers; e.g., ctDNA / molecular residual disease) | REMARK (pair with STROBE for the observational-design items; TRIPOD+AI if a prognostic model is developed, TRIPOD 2015 when the request or the journal specifies that version) | -- |
+| Causal / comparative-effectiveness question emulated on observational data (treatment vs treatment, screening vs none, drug A vs B on registry / EHR / claims data) | TARGET (pair with the /design-study target-trial-emulation module for design; RECORD / STROBE for the routinely-collected-data items) | -- |
+| Health-estimate / burden-of-disease modeling study (GBD or GBD-satellite, comparative-risk / population-attributable-fraction, cause-of-death or prevalence/incidence estimation, with or without forecasts) | GATHER (pair with `/analyze-stats` burden-decomposition-forecasting guide for the analytic layer) | -- |
+| Systematic review / meta-analysis | PRISMA 2020 | PRISMA 2020 for Abstracts (run on the abstract, scored separately) |
+| DTA systematic review / meta-analysis | PRISMA-DTA | PRISMA 2020 for Abstracts (run on the abstract, scored separately) |
 | Meta-analysis of observational studies | MOOSE | PRISMA 2020 (use both) |
-| Risk of bias (DTA studies) | QUADAS-2 | -- |
+| Risk of bias (DTA studies) | **QUADAS-3** (current recommended version) | QUADAS-2 only when appraising or reproducing a review that used it |
 | Risk of bias (RCTs) | RoB 2 | -- |
 | Risk of bias (non-randomised intervention studies) | ROBINS-I | -- |
 | Risk of bias (non-randomised exposure studies) | ROBINS-E | -- |
-| Risk of bias (comparative DTA studies) | QUADAS-C | QUADAS-2 (use both) |
+| Risk of bias (comparative DTA studies) | QUADAS-C | **QUADAS-3** (use both; apply the E&E's adaptation — see *Using QUADAS-C with QUADAS-3* in `QUADAS3.md`) |
 | Risk of bias (prediction models) | PROBAST | PROBAST+AI |
 | Risk of bias (systematic reviews) | ROBIS | AMSTAR 2 |
 | Risk of bias (missing evidence in MA) | ROB-ME | -- |
@@ -101,21 +125,45 @@ user specification.
 | Study protocol | SPIRIT 2025 | SPIRIT-AI |
 | Animal study | ARRIVE 2.0 | -- |
 | AI/ML study in clinical imaging | CLAIM 2024 | -- |
-| LLM accuracy evaluation in healthcare | MI-CLEAR-LLM | STARD-AI or CLAIM 2024 (use alongside) |
+| Study using a large language model (develop/fine-tune/prompt/evaluate an LLM) | TRIPOD-LLM | CLAIM 2024 when the model interprets medical images; MI-CLEAR-LLM when LLM accuracy is an outcome; STARD-AI when diagnostic accuracy is claimed (use alongside) |
+| Early-stage / live clinical evaluation of an AI decision-support system (human factors, workflow, safety) | DECIDE-AI | -- |
+| LLM accuracy evaluation in healthcare | TRIPOD-LLM + MI-CLEAR-LLM (supplement) | CLAIM 2024 when the model interprets medical images; STARD-AI when diagnostic accuracy is claimed (use alongside) |
 | Reliability / agreement study | GRRAS | -- |
 | SR protocol | PRISMA-P | -- |
 | Synthesis without meta-analysis | SWiM | PRISMA 2020 (use both) |
 | Quality of systematic reviews | AMSTAR 2 | ROBIS |
 | Radiomics study | CLEAR | CLAIM 2024 (if deep learning component) |
 | Educational / QI study | SQUIRE 2.0 | -- |
+| Generative AI **images ARE the study object** (realism / real-vs-synthetic reader study / model-vs-model quality) | (no single guideline -- assemble) | see decision aid below |
+
+> **QUADAS-3 has two protocol-stage phases, and this skill usually runs too late for them.**
+> Phase 1 (state the synthesis question) and phase 2 (define the **ideal test accuracy trial**
+> each judgement is made against) are review-level and belong in the protocol, with the
+> review-specific guidance for answering each signalling question. Reaching them for the first
+> time during manuscript QC means writing the comparator after seeing the results. If they are
+> missing, say so as a limitation rather than reconstructing them, and route the protocol work to
+> `/meta-analysis` Phase 1. Phases 3–6 are what a QC pass can genuinely run.
 
 **Rules:**
-- If the study involves AI/ML, always apply the AI extension in addition to the base guideline.
-  - **Exception — TRIPOD**: TRIPOD+AI 2024 (Collins et al., BMJ 2024) is a complete rewrite, not an addendum to TRIPOD 2015 (Moons et al., Ann Intern Med 2015). For non-AI prediction models, use TRIPOD 2015 only. For AI/ML prediction models, use TRIPOD+AI 2024 only. Do NOT apply both simultaneously.
-- **STARD-AI** (Sounderajah et al., Nat Med 2025) extends STARD 2015 with 14 new and 4 modified items (40 total). For AI diagnostic accuracy studies, use STARD-AI (which incorporates all STARD 2015 items). Do NOT apply both STARD 2015 and STARD-AI simultaneously — STARD-AI supersedes STARD 2015 for AI studies.
-- **MI-CLEAR-LLM** is a supplementary checklist (6 items), not a standalone reporting guideline. Always pair it with the study's primary guideline (e.g., STARD-AI for AI diagnostic accuracy, CLAIM for imaging AI). Apply MI-CLEAR-LLM whenever the study evaluates LLM accuracy as an outcome — do NOT apply it merely because the manuscript was written with LLM assistance.
+- **A guideline the user names is the one you score.** The rules below choose the guideline only when
+  the user names none. If they call for a different or additional instrument (STARD-AI for an AI index
+  test, TRIPOD+AI for an ML prediction model, an AI extension), score the named guideline and put one
+  line at the top of the report saying which instrument fits better and the command to rerun, e.g.
+  `/check-reporting STARD-AI`. Do not switch or add instruments on your own: the user maps the report
+  to the checklist form the journal asked for.
+- **A guideline named because a reviewer or editor asked for it still gets that line.** A request is
+  not evidence that the guideline fits the design. When another guideline addresses the design more
+  directly (for example, a study of agreement or reliability between raters or methods, with no
+  target condition to classify, scored against STARD, where the mapping above gives GRRAS), say so in
+  the top line and name that guideline, so the user can decide how to answer the request.
+- When the user names no guideline and the study involves AI/ML, apply the AI version of the guideline. CONSORT-AI and SPIRIT-AI are scored alongside their base guideline; TRIPOD+AI, STARD-AI and TRIPOD-LLM replace theirs (below).
+  - **Exception — TRIPOD**: TRIPOD+AI 2024 (Collins et al., BMJ 2024) is a complete rewrite, not an addendum to TRIPOD 2015 (Moons et al., Ann Intern Med 2015). TRIPOD+AI covers prediction models developed or evaluated with regression or machine-learning methods (`references/checklists/TRIPOD_AI.md`), so use it for either; score TRIPOD 2015 when it is the named instrument (for example, the form a journal asks for). Do NOT apply both simultaneously.
+- **STARD-AI** (Sounderajah et al., Nat Med 2025) extends STARD 2015 with 14 new and 4 modified items (40 total) and incorporates all STARD 2015 items. For AI diagnostic accuracy studies use STARD-AI only — do NOT apply STARD 2015 and STARD-AI simultaneously.
+- **TRIPOD-LLM** (Gallifant et al., Nat Med 2025) is the reporting guideline for studies that develop, fine-tune, prompt, or evaluate a large language model for a clinical/biomedical task. It extends the TRIPOD family (TRIPOD 2015 → TRIPOD+AI 2024 → TRIPOD-LLM 2025); name the base instrument and the extension and cite each. It is modular — task-specific items (Annotation, Prompting, Summarization, Instruction-tuning) are N/A when that component is absent. Use TRIPOD-LLM for LLM studies in place of TRIPOD+AI; add CLAIM 2024 when the model interprets medical images, and pair with MI-CLEAR-LLM when LLM accuracy is an evaluated outcome. The vendored checklist is an educational summary (own-words paraphrase of item intent); complete the official instrument for a submission checklist.
+- **MI-CLEAR-LLM** is a supplementary checklist (8 item categories in the 2025 update; the 2024 original had 6), not a standalone reporting guideline. Always pair it with the study's primary guideline: TRIPOD-LLM for an LLM study, with STARD-AI added for AI diagnostic accuracy and CLAIM 2024 added when the model interprets medical images. Apply it whenever the study evaluates LLM accuracy as an outcome — do NOT apply it merely because the manuscript was written with LLM assistance. Its scope is **LLM accuracy** studies (including VLMs interpreting images); it does **not** apply at study level when a generative model *produces* the images under study (see "Generative-AI images as the study object" below).
+- **FLAIR** (Framework for LLM Assessment in Radiology; Kottlors J et al., *Radiology* 2026;318(2):e250913, doi:10.1148/radiol.250913) and **REFINE** (reporting checklist for foundation and large language models in medical research; Mese I et al., *Diagn Interv Radiol* 2026, epub ahead of print, doi:10.4274/dir.2026.263812; official checklist at https://refinechecklist.github.io/refine/checklist.html) have no vendored checklist here; if the user or journal names one, point to the published source rather than scoring it from memory.
+- **Generative-AI images as the study object** (a generative model synthesizes images and the study evaluates their realism, controllability, real-vs-synthetic distinguishability, or model-vs-model quality) has **no single dominant checklist**. Assemble: CLAIM 2024 (imaging-AI umbrella; model-development items N/A when commercial models are used as-is) + FUTURE-AI traceability + MI-CLEAR-LLM **transparency items only** (prompt/model/version/params/runs — for generation provenance, not study-level compliance) on the generator side; STARD-AI (for real-vs-synthetic detection) + GRRAS (reader reliability) + MRMC reporting on the evaluation side. Map applicable items and cite base + extension; never claim wholesale compliance. Full decision aid: `${CLAUDE_SKILL_DIR}/references/genai_image_study_object_decision_aid.md`.
 - If multiple guidelines apply (e.g., a diagnostic accuracy study that is also an AI study), check against all relevant guidelines and merge into one report.
-- If the user requests a specific guideline, use that one regardless of auto-detection.
 
 ### Step 2: Load Checklist
 
@@ -127,35 +175,32 @@ user specification.
 
    - Exit 0 → the vendored checklist exists; read it from
      `${CLAUDE_SKILL_DIR}/references/checklists/` and proceed.
-   - Exit 1 (`MISSING_CHECKLIST_CONTRACT_VIOLATION`) → the guideline is routed
-     but no checklist file is vendored. **Do not construct items from memory.**
-     Halt, report the violation to the user, and stop unless they explicitly
-     opt in (next bullet).
-   - Exit 2 (`UNKNOWN_GUIDELINE`) → the name is not recognised; confirm the
-     correct guideline with the user.
+   - Exit 1 (`MISSING_CHECKLIST_CONTRACT_VIOLATION`) → the guideline is routed but no checklist
+     file is vendored. **Do not construct items from memory.** Halt, report the violation to the
+     user, and stop unless they explicitly opt in (next bullet).
+   - Exit 2 (`UNKNOWN_GUIDELINE`) → the name is not recognised; confirm the correct guideline
+     with the user.
 
-2. **No silent fallback.** A from-memory checklist is permitted only when the
-   user explicitly accepts it — re-run the guard with `--allow-from-memory`
-   (exit 0 + a NON-AUTHORITATIVE warning). In that case the output report MUST
-   carry a prominent banner that the assessment was constructed from model
-   knowledge and is not backed by a vendored checklist, and `submission_safe`
-   must not be asserted on its basis.
+2. **No silent fallback.** A from-memory checklist is permitted only when the user explicitly
+   accepts it — re-run the guard with `--allow-from-memory` (exit 0 + a NON-AUTHORITATIVE
+   warning). The report MUST then carry a prominent banner that the assessment was constructed
+   from model knowledge and is not backed by a vendored checklist, and `submission_safe` must not
+   be asserted on its basis.
 
 ### Step 3: Scan Manuscript
 
-Read all sections of the manuscript thoroughly:
-1. Title and abstract
-2. Introduction
-3. Methods (all subsections)
-4. Results (all subsections)
-5. Discussion
-6. Tables, figures, and their captions
-7. Supplemental materials (if available)
-8. References (for registration numbers, protocol references)
-
-Gather context from the full document before starting the item-by-item assessment.
+Read the whole manuscript before assessing any item — including tables, figures and their
+captions, supplementary material, and the reference list (registration numbers and protocol
+references often sit there).
 
 ### Step 4: Assess Each Item
+
+Items most often missing in medical manuscripts — look for these first, whichever guideline applies:
+registration number and registration/amendment date consistency (run Step 4c), sample-size
+justification, missing-data handling, blinding, funding and conflicts of interest, ethics approval
+with committee name and approval number, and a data availability statement; for AI studies, the
+training/validation/test split, model architecture and hyperparameters, failure-mode analysis,
+fairness/bias assessment, and commercial interests with data/code availability.
 
 For every checklist item, determine:
 
@@ -171,6 +216,28 @@ For each item, record:
 - **Location**: Section name and paragraph or approximate position (e.g., "Methods, paragraph 3")
 - **Notes**: What was found (if PRESENT/PARTIAL) or what should be added (if MISSING)
 
+**Be strict.** PARTIAL means the item is mentioned but lacks specificity; a vague reference does
+not count as PRESENT — the detail level must match what the guideline expects. "We used
+appropriate statistical tests" = PARTIAL (which tests?); "We used the Mann-Whitney U test for
+continuous variables and Fisher's exact test for categorical variables" = PRESENT. If an item is
+genuinely unclear in its applicability, mark it N/A with justification.
+
+Two gaps that are easy to pass:
+
+- **Power-aware framing of a null result** (STROBE 16a / 18 / 20) — for an observational study whose headline is a **non-significant** association, a flat "X was not associated with Y" overreads the data when the analysis is not powered to *exclude* a clinically meaningful effect. Mark item 18/20 PARTIAL unless the manuscript states the precision as an exclusion (e.g., "the 95% CI excluded an eGFR difference larger than ~1.7") or reports a minimum detectable effect — "no effect" vs "could not exclude an effect of size X" are different claims, and a negative conclusion needs the latter.
+- **Confounder-selection rationale, not "adjust for everything that differs"** (STROBE 16a explicitly asks *which confounders were adjusted for and why*) — flag a kitchen-sink adjustment set chosen because variables differ in Table 1. The Methods must give a causal rationale (DAG / prior literature) and must not adjust for a **mediator or consequence of the outcome** (over-adjustment, e.g. serum uric acid in an eGFR model); both an unjustified inclusion and an unjustified omission are item-16a gaps.
+
+**What is appraised is the source paper's reporting — never your convenience in using it.** This
+holds for every instrument here, reporting checklists and risk-of-bias / quality tools alike, and is
+easiest to lose in a systematic review, where you read each paper *in order to extract from it*.
+An item asking "are the results clearly reported?" is not asking "were they reported in the unit my
+pool needs". If a downgrade's stated reason turns on a **denominator, an analysis unit, a subgroup
+you needed and they did not report separately, or a format you could not parse**, it is an
+extraction note, not a scoring reason: record it in a separate **extraction-note** column and
+restore the score. An extraction limitation often belongs in your limitations paragraph; folded
+into the score it makes the appraisal unreproducible, because another assessor with a different
+pool would score the same paper differently.
+
 ### Step 4b: Section Boundary Check
 
 In addition to checklist items, verify that:
@@ -182,273 +249,78 @@ In addition to checklist items, verify that:
 
 ### Step 4c: Registration / Protocol Timing Consistency Check
 
-**Applies to:** systematic reviews, meta-analyses, and intervention studies with
-prospective registration (PRISMA 2020, PRISMA-DTA, PRISMA-P, MOOSE, CONSORT, SPIRIT).
+**Applies to:** systematic reviews, meta-analyses, and intervention studies with prospective
+registration (PRISMA 2020, PRISMA-DTA, PRISMA-P, MOOSE, CONSORT, SPIRIT). The registration
+identifier is a single checklist item and can pass Step 4 while the manuscript is inconsistent
+about *when* registration and amendments happened relative to the analysis.
 
-**Why this step exists:** the registration identifier is a single checklist item and can
-pass Step 4 even when the manuscript is internally inconsistent about *when* the
-registration or its amendments occurred relative to the analysis. An undisclosed
-post-hoc amendment is a common rejection trigger.
+Read `${CLAUDE_SKILL_DIR}/references/step4c_registration_timing.md` (item-by-item procedure,
+JSON schema, flagging edge cases) and run its five checks: (1) registration identifier present in
+Methods, Abstract, and cover letter; (2) initial registration date precedes — or is explicitly
+disclosed as post-dating — the extraction milestone; (3) amendment dates appear in Methods, the
+described change is visible in Methods, analysis was re-run if the amendment post-dates the lock,
+and no amendment post-dates submission; (4) Methods agree with the registry record (PROSPERO PDF,
+ClinicalTrials.gov export) — a silent discrepancy is a finding; (5) a retrospective-registration
+disclosure paragraph when evidence suggests post-extraction filing.
 
-**Five audit items (summary):** (1) registration identifier present in Methods, Abstract,
-and cover letter; (2) initial registration date precedes — or is explicitly disclosed as
-post-dating — the extraction milestone; (3) amendment dates appear in Methods, the
-described change is visible in Methods, analysis was re-run if amendment post-dates the
-lock, and no amendment post-dates submission; (4) cross-artifact agreement between
-Methods and the registry record (PROSPERO PDF, ClinicalTrials.gov export) — silent
-discrepancy is a finding; (5) retrospective-registration disclosure paragraph when
-evidence suggests post-extraction filing.
+**Flagging:** any failure is logged in Part C Action Items with label `[REGISTRATION-TIMING]`.
+`fixable_by_ai: false` when reconciliation requires an external amendment filing; `true` only when
+the fix is a Methods-text insertion of a date already disclosed elsewhere. Part D JSON includes a
+`registration_timing` object (registry, id, initial_registration_date, amendments[],
+timing_consistency, findings[]).
 
-**Registration-ID format gate:** a PROSPERO ID is `CRD42` + 9 digits = 14 characters
-(`^CRD42\d{9}$`, e.g. `CRD42024500001`). Run `grep -oE 'CRD42[0-9]+' manuscript.md` and
-assert each match is 14 characters long; a 15-character ID (a stray inserted digit) is a
+**Registration-ID format gate:** a PROSPERO ID's length depends on its registration year, which
+begins the digits after `CRD4`: 14 characters up to 2024 (`CRD42024500001`), 15 from 2026
+(`CRD420261234567`), either in 2025. Run `grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*' manuscript.md` (the whole token, so a prefix,
+a tail or a bare CRD42 is kept) and test each match with `grep -E` against `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`; a length that does not fit the year (a stray or missing digit) is a
 transcription error logged as `[REGISTRATION-TIMING]` (`fixable_by_ai: false` — verify against
 the live PROSPERO record, do not guess the correct digit).
-
-**Flagging:** any failure is logged in Part C Action Items with label
-`[REGISTRATION-TIMING]`. `fixable_by_ai: false` when reconciliation requires an external
-amendment filing; `true` only when the fix is a Methods-text insertion of a date already
-disclosed elsewhere. Part D JSON includes a `registration_timing` object
-(registry, id, initial_registration_date, amendments[], timing_consistency, findings[]).
-
-**Load-on-demand procedural detail** (exact item-by-item procedure, JSON schema,
-flagging edge cases): `${CLAUDE_SKILL_DIR}/references/step4c_registration_timing.md`.
 
 ### Step 4d: PRISMA Figure 1 Arithmetic & Cross-Reference Audit
 
 **Applies to:** systematic reviews and meta-analyses using PRISMA 2020 / PRISMA-DTA /
-PRISMA-P. Triggers when Item 16a (flow diagram) is PRESENT.
+PRISMA-P. Triggers when Item 16a (flow diagram) is PRESENT — the diagram can pass Step 4 while its
+numbers do not add up or disagree with the text.
 
-**Why this step exists:** the flow diagram is a single checklist item and can pass Step 4
-visually while still containing arithmetic errors (records screened ≠ identified − duplicates;
-sought-for-retrieval ≠ screened − excluded) or text↔figure number disagreements. Senior
-MA reviewers commonly require strict PRISMA 2020 diagram conformance and explicit body↔
-figure number agreement; reviewers who detect these mismatches lose confidence in the
-study's data integrity immediately.
+1. Choose the Figure 1 source, in this order: (a) `analysis/figures/Figure1_PRISMA.md` markdown
+   manifest, (b) caption text in `manuscript.md`, (c) PPTX text run if a `.pptx` exists,
+   (d) manual entry from PNG/SVG.
+2. Run the audit. It checks the five subtractions (screened = identified − duplicates;
+   sought-for-retrieval = screened − excluded at screening; retrieved = sought − not retrieved;
+   assessed for eligibility = sought − not retrieved; included = assessed for eligibility −
+   excluded with reasons) and that the body-text PRISMA
+   numbers match the Figure 1 boxes 1:1, and writes `qc/prisma_figure_audit.json`:
 
-**Four arithmetic checks:**
-1. records screened = records identified − duplicates removed
-2. records sought-for-retrieval = records screened − records excluded (screening)
-3. reports retrieved = sought − reports not retrieved
-4. studies included = reports assessed for eligibility − reports excluded (with reasons)
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/check_prisma_figure.py \
+     --md <manuscript.md> --figure <Figure 1 source: .md manifest / caption / text export> \
+     --out qc/prisma_figure_audit.json
+   ```
 
-**Two cross-reference checks:**
-- Body text PRISMA numbers (e.g., "315 records identified, 122 duplicates removed,
-  186 records screened") match Figure 1 box labels 1:1.
-- Reasons for exclusion (Methods + Figure legend) agree on counts and category names.
-
-**Procedure:**
-1. Extract numbers from manuscript Results / PRISMA flow paragraph (regex: integers near
-   keywords `identified`, `duplicates`, `screened`, `excluded`, `sought`, `retrieved`,
-   `assessed`, `included`).
-2. Extract numbers from Figure 1 source — preferred order: (a) `analysis/figures/Figure1_PRISMA.md`
-   markdown manifest, (b) caption text in `manuscript.md`, (c) PPTX text run if `.pptx`
-   exists, (d) manual entry from PNG/SVG.
-3. **Cross-check `analysis/figures/_figure_manifest.md`** (produced by `/make-figures`):
-   verify that the row whose `Type = prisma` (or `Type = prisma-dta`) points at the same
-   file path used as the audit source, and that the row's `Critic` field is `yes` or
-   `partial` (not `no`). A missing manifest row, mismatched path, or `Critic = no` flag
-   logs `[MANIFEST-XREF]` (advisory) — the arithmetic check still runs against the source
-   identified in step 2. Skip this sub-step if `_figure_manifest.md` does not exist (older
-   projects).
-4. Run 4 arithmetic checks; emit PRESENT / MISSING / MISMATCH per equation.
-5. Run 2 cross-reference checks; emit PRESENT / MISSING / MISMATCH per number.
-6. Output `qc/prisma_figure_audit.json` and a short table.
+   Exit `1` = an arithmetic or cross-reference MISMATCH; exit `2` = missing/unparsable input.
+   When the Figure 1 numbers exist only in a PNG/SVG, transcribe them by hand and run the same
+   checks manually as `${CLAUDE_SKILL_DIR}/references/step4d_prisma_figure_audit.md` specifies
+   (regex set, JSON schema, and edge cases: duplicates across databases, the citation-searching
+   strand, dual-reviewer screening).
+3. By hand (the script does not do this): the reasons for exclusion in Methods and the Figure
+   legend must agree on counts and category names, and when identification is split across
+   sources (databases, registers, other methods) the per-source counts must sum to the
+   `identified` total — the script reads only the first `identified` count.
+4. If `analysis/figures/_figure_manifest.md` (from `/make-figures`) exists, verify that the row
+   whose `Type = prisma` (or `Type = prisma-dta`) points at the same file used as the audit
+   source, and that its `Critic` field is `yes` or `partial` (not `no`). A missing row,
+   mismatched path, or `Critic = no` logs `[MANIFEST-XREF]` (advisory); the arithmetic check
+   still runs.
 
 **Flagging:** any MISMATCH or arithmetic failure logs a Part C Action Item with label
-`[PRISMA-FIGURE]`. `fixable_by_ai: false` (numbers must be reconciled by the author).
+`[PRISMA-FIGURE]`, `fixable_by_ai: false` (the author must reconcile the numbers).
 
-**Load-on-demand procedural detail** (exact regex set, JSON schema, edge cases —
-duplicates handled across databases, citation searching strand, dual-reviewer screening):
-`${CLAUDE_SKILL_DIR}/references/step4d_prisma_figure_audit.md`.
+### PRISMA Cascade Arithmetic Auto-Verify
 
-**Cross-cutting**: integrates with `~/.claude/rules/numerical-safety.md` (PRISMA 5-way
-consistency: text ↔ Figure ↔ extraction CSV ↔ analysis script ↔ supplementary).
-
-### Step 4e: Reporting-Framework Naming Audit
-
-**Applies to:** any manuscript that invokes an AI/extension reporting framework
-(PROBAST+AI, STARD-AI, TRIPOD+AI, TRIPOD-LLM, CONSORT-AI, SPIRIT-AI, PRISMA-DTA, QUADAS-C).
-
-**Why this step exists:** a base reporting tool and its extension are distinct instruments
-with separate citations (manuscript-style-classical §14). Step 1 routes to the right
-checklist but does not police how the framework is *named* in prose. The recurring failures
-are: invoking an extension without ever naming or citing the base instrument it extends;
-mixing `+AI` and `-AI` hyphenation for one family within a single document; coining item
-labels like "12-AI"; and waving at "recent guidance" instead of naming the framework.
-
-**Run the deterministic gate:**
-
-```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/check_framework_naming.py" \
-  --manuscript manuscript.md --out qc/framework_naming.json --strict
-```
-
-**Verdicts:** `BASE_MISSING` (extension used, base instrument never named standalone) is a
-Major and logs `[FRAMEWORK-NAMING]` in Part C with `fixable_by_ai: true` (insert the base
-name + its citation). `HYPHEN_MIX`, `CITE_MISSING`, `SELF_COINED_LABEL`, and `VAGUE_GUIDANCE`
-are Minor (`fixable_by_ai: true`). Part D JSON includes a `framework_naming` object mirroring
-the script's `claims[]`.
-
-### Step 5: Generate Report
-
-Produce a structured compliance report in two parts.
-
-#### Part A: Summary
-
-```
-## Reporting Guideline Compliance Report
-
-Manuscript: {title}
-Target manuscript file: {manuscript filename, e.g. manuscript_v8.md}
-Target version: {version token from the filename or frontmatter, e.g. v8}
-Guideline: {name and version}
-Date: {YYYY-MM-DD}
-Assessed by: Claude (automated pre-screening)
-
-### Summary
-
-| Status | Count | Percentage |
-|--------|-------|------------|
-| PRESENT | {n} | {%} |
-| PARTIAL | {n} | {%} |
-| MISSING | {n} | {%} |
-| N/A | {n} | {%} |
-| **Total** | **{n}** | **100%** |
-
-Overall compliance: {PRESENT count}/{applicable count} ({%})
-```
-
-#### Part B: Item-by-Item Checklist
-
-```
-### Detailed Checklist
-
-| # | Section | Item | Status | Location | Notes |
-|---|---------|------|--------|----------|-------|
-| 1 | Title/Abstract | {item text} | PRESENT | Title | {notes} |
-| 2 | Introduction | {item text} | MISSING | -- | {suggestion} |
-| ... | ... | ... | ... | ... | ... |
-```
-
-#### Part C: Action Items (for MISSING and PARTIAL)
-
-```
-### Action Items (Priority Order)
-
-1. **[MISSING] Item {N}: {item name}**
-   - Required: {what needs to be added}
-   - Suggested location: {section, paragraph}
-   - Example text: "{draft sentence or phrase}"
-
-2. **[PARTIAL] Item {N}: {item name}**
-   - Current: {what was found}
-   - Needed: {what additional detail is required}
-   - Suggested revision: "{draft revision}"
-```
-
-Order action items by:
-1. Items most journals enforce strictly (e.g., ethics approval, registration, sample size)
-2. Items in the Methods section (easiest to fix)
-3. Items in other sections
-
-#### Part D: Machine-Readable JSON Summary
-
-Append a fenced JSON block at the end of the report. This enables `/write-paper` Phase 7 and `/orchestrate` to parse compliance results programmatically. This block **MUST** be present when invoked with `--json` flag or when called from `/write-paper` Phase 7. It SHOULD also be present in standard invocations (appended after Part C).
-
-```json
-{
-  "check_reporting_version": "1.1",
-  "manuscript_title": "...",
-  "target_manuscript": "manuscript_v8.md",
-  "target_version": "v8",
-  "source_sha256": "<first 12 hex chars of sha256 of the manuscript file bytes>",
-  "guideline": "STARD-AI",
-  "guideline_version": "2025",
-  "date": "YYYY-MM-DD",
-  "total_items": 40,
-  "present": 32,
-  "partial": 4,
-  "missing": 3,
-  "na": 1,
-  "compliance_pct": 88.9,
-  "action_items": [
-    {
-      "item_number": 12,
-      "section": "Methods",
-      "item_name": "Sample size justification",
-      "status": "MISSING",
-      "suggested_location": "Methods, after participant description",
-      "suggested_fix": "Add: 'The sample size was determined based on [rationale]. A minimum of [N] cases was required to achieve [target] precision for the primary endpoint.'",
-      "fixable_by_ai": true
-    },
-    {
-      "item_number": 7,
-      "section": "Methods",
-      "item_name": "Blinding of index test to reference standard",
-      "status": "PARTIAL",
-      "current_text": "Readers were blinded",
-      "needed": "Specify what readers were blinded to (reference standard results, clinical information, other reader results)",
-      "suggested_fix": "Expand to: 'Readers interpreted [index test] images blinded to the reference standard results, clinical information, and other readers' assessments.'",
-      "fixable_by_ai": true
-    }
-  ]
-}
-```
-
-**Field definitions:**
-- `compliance_pct`: `present / (total_items - na) * 100`, rounded to one decimal
-- `action_items`: Array of MISSING and PARTIAL items only (PRESENT and N/A excluded)
-- `fixable_by_ai`: `true` if the fix involves inserting or expanding text with information available in the manuscript or inferable from context; `false` if it requires external information (e.g., registration number, IRB approval number, specific protocol details only the author knows)
-- `suggested_fix`: Concrete draft text that can be inserted or used to expand an existing sentence
-
----
-
-## Assessment Standards
-
-### Be Strict
-
-- PARTIAL means the item is mentioned but lacks specificity. For example:
-  - "We used appropriate statistical tests" = PARTIAL (which tests?)
-  - "We used the Mann-Whitney U test for continuous variables and Fisher's exact test for categorical variables" = PRESENT
-- A vague reference does not count as PRESENT. The detail level must match what the guideline expects.
-
-### Be Specific in Suggestions
-
-- For MISSING items, provide a draft sentence the user can insert.
-- For PARTIAL items, point to the exact gap and suggest specific additions.
-- Reference the specific manuscript section where the addition should go.
-
-### Common Gaps to Watch For
-
-These items are frequently missing in medical manuscripts:
-
-1. **Study registration number** (CONSORT, PRISMA, STARD)
-2. **Registration / amendment date consistency** (PRISMA 2020, PRISMA-DTA, CONSORT, SPIRIT) — run Step 4c whenever a registration identifier is present
-3. **Sample size justification** (CONSORT, STROBE, STARD)
-4. **Missing data handling** (all guidelines)
-5. **Blinding details** (CONSORT, STARD)
-6. **Funding and conflicts of interest** (all guidelines)
-7. **Ethics approval with committee name and approval number** (all guidelines)
-8. **Data availability statement** (increasingly required)
-9. **AI-specific: training/validation/test split details** (TRIPOD+AI, CLAIM, STARD-AI)
-10. **AI-specific: model architecture and hyperparameters** (TRIPOD+AI, CLAIM, STARD-AI)
-11. **AI-specific: failure mode analysis** (CLAIM, STARD-AI)
-12. **AI-specific: fairness/bias assessment** (STARD-AI)
-13. **AI-specific: commercial interests and data/code availability** (STARD-AI)
-
----
-
-## PRISMA Cascade Arithmetic Auto-Verify
-
-PRISMA 2020 flow diagrams chain a cascade of subtractions (database
-records → after dedup → title/abstract screened → full-text reviewed →
-included in synthesis). Off-by-one errors in the prose cascade are a
-high-frequency reviewer red flag (e.g., `151 + 108 + 39 + 1 + 1 + 4 =
-304` followed by a prose summary "305" four lines later).
-
-When PRISMA 2020 or PRISMA-DTA is selected and round-by-round
-screening TSV artifacts are available, run the cascade auto-verify:
+When PRISMA 2020 or PRISMA-DTA is selected and round-by-round screening TSV artifacts are
+available, recompute the screening cascade from the raw decisions. Off-by-one errors in the prose
+cascade are a high-frequency reviewer red flag (e.g., `151 + 108 + 39 + 1 + 1 + 4 = 304`
+followed by a prose summary "305" four lines later).
 
 ```bash
 python "${CLAUDE_SKILL_DIR}/scripts/prisma_cascade_check.py" \
@@ -456,38 +328,110 @@ python "${CLAUDE_SKILL_DIR}/scripts/prisma_cascade_check.py" \
     --round2 2_Screening/round2.tsv \
     --round3 2_Screening/round3_adjudication.tsv \
     --manuscript manuscript.md \
-    --out qc/prisma_cascade.json
+    --out qc/prisma_cascade.json --strict
 ```
 
-The script:
-1. Reads the round TSVs and counts `INCLUDE` / `EXCLUDE` / `MAYBE`
-   decisions per round.
-2. Computes the cascade arithmetic from raw decisions (no prose).
-3. Optionally grep the manuscript for matching stage-count claims and
-   emits per-stage drift when the prose disagrees.
+The script counts `INCLUDE` / `EXCLUDE` / `MAYBE` decisions per round, computes the cascade, and
+reports per-stage drift where the manuscript's stage counts disagree. Treat any
+`manuscript_drift` entry as a P0 blocker — fix the prose to match the computed cascade and re-run.
+A `--manuscript` path that is not a file exits `2`. When the manuscript is read but none of the
+script's stage phrases is found in it, `manuscript_check` is `"unverifiable"`,
+`submission_safe` is `false`, an `UNVERIFIED` line is printed, and `--strict` exits `1`: the
+drift check did not run, so compare the prose stage counts to `stage_counts` by hand.
+`stages_compared` lists the stages that were actually checked.
 
-Treat any `manuscript_drift` entry as a P0 blocker — fix the prose to
-match the computed cascade and re-run.
+### Step 4e: Reporting-Framework Naming Audit
 
-## Submission Checklist Export
+**Applies to:** any manuscript that invokes an AI/extension reporting framework
+(PROBAST+AI, STARD-AI, TRIPOD+AI, TRIPOD-LLM, CONSORT-AI, SPIRIT-AI, PRISMA-DTA, QUADAS-C).
+A base reporting tool and its extension are distinct instruments with separate citations, and
+Step 1 does not police how the framework is *named* in prose. The recurring failures: invoking an
+extension without ever naming or citing the base instrument it extends; mixing `+AI` and `-AI`
+hyphenation for one family within a single document; coining item labels like "12-AI"; and waving
+at "recent guidance" instead of naming the framework.
 
-Many journals require a filled reporting checklist to be submitted alongside the manuscript.
-When the user asks for a submission-ready checklist, format the output as:
-
-```
-{Guideline Name} Checklist
-
-Manuscript title: {title}
-Date: {YYYY-MM-DD}
-
-| Item # | Checklist Item | Reported on Page # | Reported in Section |
-|--------|---------------|-------------------|-------------------|
-| 1 | {item text} | {page or N/A} | {section} |
-| 2 | {item text} | {page or N/A} | {section} |
-| ... | ... | ... | ... |
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_framework_naming.py" \
+  --manuscript manuscript.md --out qc/framework_naming.json --strict
 ```
 
-Page numbers should be filled in by the user after final formatting. Use section names as placeholders.
+**Verdicts:** `BASE_MISSING` (extension used, base instrument never named standalone; not raised for
+TRIPOD+AI, which replaces TRIPOD 2015) is a
+Major and logs `[FRAMEWORK-NAMING]` in Part C with `fixable_by_ai: true` (insert the base
+name + its citation). `HYPHEN_MIX`, `CITE_MISSING`, `SELF_COINED_LABEL`, and `VAGUE_GUIDANCE`
+are Minor (`fixable_by_ai: true`). Part D JSON includes a `framework_naming` object mirroring
+the script's `claims[]`.
+
+### Step 4f: Critical-item floor cross-check
+
+**Applies to:** every guideline assessment **for which the floor defines a row** (load and
+check only those; do not invent a floor for an unlisted guideline). After the item-by-item
+table, read `${CLAUDE_SKILL_DIR}/references/critical_item_floor.md` and check the small set of
+**non-waivable** items for this study type — and, for AI/ML and radiomics manuscripts, the
+methodological-quality / risk-of-bias instrument (PROBAST+AI, METRICS/RQS, APPRAISE-AI) and
+concerns it lists. A MISSING critical item is surfaced as a **Critical gap** and becomes the
+report's headline regardless of the overall percentage — a high percentage with a missing
+critical item (undefined reference standard, no leakage-controlled partition, calibration absent
+for a prediction model, an unreconciled flow diagram) is not "broadly acceptable."
+
+### Step 5: Generate Report
+
+This report is an **internal working audit** — it carries auto-fix annotations, a
+machine-readable JSON block (`compliance_pct`, `fixable_by_ai`, …), and Action Items. It is
+**NOT** the official reporting checklist a journal expects (that is the blank guideline form with
+`Item | Recommendation | Reported in page/section`, which the authors fill in). **Never submit
+this report as the submission checklist.** So that the file is self-identifying and cannot be
+reused by filename into a later submission package, **the report MUST begin with this banner as
+its very first line**:
+
+```
+<!-- INTERNAL AUDIT — NOT FOR SUBMISSION. This is the /check-reporting working
+report, not the official journal checklist. Do not upload to a submission portal. -->
+```
+
+Write the checklist content and report in English (matching the guideline originals), whatever
+language you use with the user. Save it as `qc/reporting_checklist.md` and the Part D JSON as
+`qc/reporting_checklist.json`.
+
+Read `${CLAUDE_SKILL_DIR}/references/report_templates.md` when you write the report — it holds the
+literal templates for the four parts:
+
+- **Part A — Summary.** Header (manuscript file, version token, guideline, date), the
+  PRESENT/PARTIAL/MISSING/N-A count table, and overall compliance. The **headline is the critical
+  items (Step 4f)**, not the percentage: report `{present}/{total}` and name every missing
+  critical item with the section it belongs in.
+- **Part B — Item-by-item checklist.** One row per item: `# | Section | Item | Status | Location | Notes`.
+- **Part C — Action items** (MISSING and PARTIAL only), ordered by: items most journals enforce
+  strictly (ethics approval, registration, sample size) → items in Methods (easiest to fix) →
+  everything else.
+- **Part D — Machine-readable JSON**, appended as a fenced block. **MUST** be present under
+  `--json` or when called from `/write-paper` Phase 7, which parses it.
+
+**JSON field contract** (the part other skills depend on — get these right):
+
+- `compliance_pct` — `present / (total_items - na) * 100`, one decimal; `null` when every item
+  is N/A (`total_items == na`).
+- `action_items` — MISSING and PARTIAL only; PRESENT and N/A are excluded.
+- `fixable_by_ai` — `true` when the fix inserts or expands text using information already in the
+  manuscript or inferable from it; `false` when it needs external facts the author alone holds
+  (registration number, IRB approval number, protocol details, sample-size rationale and target).
+- `suggested_fix` — concrete draft text, insertable as written. A fix that still contains a
+  bracketed placeholder (`[N]`, `[rationale]`) is not insertable and is `fixable_by_ai: false`.
+- `source_sha256` — first 12 hex chars of the SHA-256 of the manuscript bytes, so a stale report
+  cannot be silently attributed to a newer manuscript.
+
+In notes and suggested fixes, cite a reference only with a `/search-lit`-confirmed DOI or PMID and
+mark any other `[UNVERIFIED - NEEDS MANUAL CHECK]`; never invent clinical definitions, diagnostic
+criteria, or guideline recommendations — flag anything uncertain `[VERIFY]` and ask the user.
+
+When the user asks for the filled checklist a journal requires, build it from the *Submission
+checklist export* template in `${CLAUDE_SKILL_DIR}/references/report_templates.md`.
+
+Before an item number or item name leaves this audit (a submission checklist, a Methods or
+Abstract sentence, a response letter), check it against the official instrument (the published
+statement or the developers' checklist form, in the edition and extension that apply to the
+submission), not against the vendored file or a table derived
+from it: several vendored checklists paraphrase item intent rather than reproduce the wording.
 
 ---
 
@@ -499,30 +443,6 @@ Page numbers should be filled in by the user after final formatting. Use section
 | Need to add Methods text | `/write-paper` Phase 3 | Draft missing Methods content |
 | Need statistical details | `/analyze-stats` | Generate missing statistical reporting |
 | Need flow diagram | `/make-figures` | Generate CONSORT/STARD/PRISMA diagram |
-
----
-
-## Error Handling
-
-- If the manuscript file cannot be read, ask the user for the correct path.
-- If the study type is ambiguous, ask the user to confirm before selecting a guideline.
-- If a checklist item is genuinely unclear in its applicability, mark as N/A with justification.
-- This is a pre-screening tool. Always remind the user that final compliance should be verified by all co-authors and ideally by a methodologist.
-
-## Language
-
-- Checklist content and compliance report: English
-- Communication with user: Match user's preferred language
-- Medical terms: English only
-
-## Anti-Hallucination
-
-- **Never fabricate references.** All citations must be verified via `/search-lit` with confirmed DOI or PMID. Mark unverified references as `[UNVERIFIED - NEEDS MANUAL CHECK]`.
-- **Never invent clinical definitions, diagnostic criteria, or guideline recommendations.** If uncertain, flag with `[VERIFY]` and ask the user.
-- **Never fabricate numerical results** — compliance percentages, scores, effect sizes, or sample sizes must come from actual data or analysis output.
-- If a reporting guideline item, journal policy, or clinical standard is uncertain, state the uncertainty rather than guessing.
-
----
 
 ## Gates
 

@@ -1,6 +1,6 @@
 # check-reporting
 
-**Audit a medical manuscript against 32 EQUATOR reporting guidelines (STROBE, CONSORT, STARD, PRISMA, TRIPOD+AI, CLAIM, and risk-of-bias tools) — item-by-item PRESENT / PARTIAL / MISSING.**
+**Audit a medical manuscript against 49 reporting guidelines and risk-of-bias tools (STROBE, STROBE-MR, CONSORT, STARD, PRISMA, TRIPOD+AI, PGS-RS, CLAIM, QUADAS-2, RoB 2, ROBINS-I, PROBAST, and more) — item-by-item PRESENT / PARTIAL / MISSING.**
 
 `check-reporting` is one skill from **[MedSci Skills](https://github.com/Aperivue/medsci-skills)**, a physician-built suite
 for the medical research lifecycle. This repository is a focused, standalone mirror of
@@ -8,7 +8,7 @@ that one skill so you can install just this capability.
 
 ## What it does
 
-Check manuscript compliance with medical research reporting guidelines.
+Use when auditing a manuscript item by item against a reporting guideline or risk-of-bias tool.
 
 ## Install
 

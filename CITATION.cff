@@ -3,7 +3,7 @@ message: "If you use this skill in your research, please cite it as below."
 type: software
 title: "check-reporting: a MedSci Skills hero skill"
 abstract: >-
-  Audit a medical manuscript against 32 EQUATOR reporting guidelines (STROBE, CONSORT, STARD, PRISMA, TRIPOD+AI, CLAIM, and risk-of-bias tools) — item-by-item PRESENT / PARTIAL / MISSING. A standalone mirror of the `check-reporting` skill from MedSci Skills (https://github.com/Aperivue/medsci-skills).
+  Audit a medical manuscript against 49 reporting guidelines and risk-of-bias tools (STROBE, STROBE-MR, CONSORT, STARD, PRISMA, TRIPOD+AI, PGS-RS, CLAIM, QUADAS-2, RoB 2, ROBINS-I, PROBAST, and more) — item-by-item PRESENT / PARTIAL / MISSING. A standalone mirror of the `check-reporting` skill from MedSci Skills (https://github.com/Aperivue/medsci-skills).
 authors:
   - family-names: Nam
     given-names: Yoojin
@@ -12,6 +12,6 @@ authors:
 repository-code: "https://github.com/Aperivue/check-reporting"
 url: "https://github.com/Aperivue/check-reporting"
 license: MIT
-version: "4.0.0"
-date-released: "2026-06-10"
+version: "6.9.0"
+date-released: "2026-12-26"
 doi: "10.5281/zenodo.20155321"

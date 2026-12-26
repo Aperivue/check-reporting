@@ -3,7 +3,7 @@
 
 A base reporting tool and its AI/extension are distinct instruments with separate
 citations. Manuscripts routinely (a) invoke an extension (PROBAST+AI, STARD-AI,
-TRIPOD+AI, PRISMA-DTA) without ever naming or citing the base instrument it
+CONSORT-AI, PRISMA-DTA) without ever naming or citing the base instrument it
 extends, (b) mix hyphenation for the same family within one document (PROBAST+AI
 13x next to PROBAST-AI 2x), (c) coin item labels like "12-AI", or (d) wave at
 "recent guidance" instead of naming the framework. Each is a reviewer red flag and
@@ -44,8 +44,9 @@ from pathlib import Path
 EXT_TO_BASE = [
     (r"PROBAST\s*\+\s*AI", "PROBAST"),
     (r"PROBAST-AI", "PROBAST"),
-    (r"TRIPOD\s*\+\s*AI", "TRIPOD"),
-    (r"TRIPOD-AI", "TRIPOD"),
+    # TRIPOD+AI (2024) replaces TRIPOD 2015, so there is no base instrument left to name.
+    (r"TRIPOD\s*\+\s*AI", None),
+    (r"TRIPOD-AI", None),
     (r"TRIPOD-LLM", "TRIPOD"),
     (r"STARD-AI", "STARD"),
     (r"STARD\s*\+\s*AI", "STARD"),
@@ -65,6 +66,11 @@ VAGUE = re.compile(
     r"\b(?:recent|current|emerging|latest|evolving)\b\s+"
     r"(?:best[- ]practice|guidance|practice|recommendations?|standards?|guidelines?)",
     re.I)
+# VAGUE only counts inside a reporting-framework context; otherwise "recent
+# best-practice recommendations" about a method is a false positive (F05).
+REPORTING_CUE = re.compile(
+    r"\b(?:report(?:ing|ed)?|checklist|EQUATOR|reporting\s+standard|"
+    r"reporting\s+framework)\b", re.I)
 
 
 def _sentences(text: str) -> list[str]:
@@ -84,7 +90,7 @@ def check(text: str) -> list[dict]:
         m = re.search(ext_re, text, re.I)
         if not m:
             continue
-        standalone = re.search(rf"\b{base}\b(?!\s*[-+]\s*(?:AI|LLM))(?!-(?:AI|LLM|DTA|C\b))",
+        standalone = base is None or re.search(rf"\b{base}\b(?!\s*[-+]\s*(?:AI|LLM))(?!-(?:AI|LLM|DTA|C\b))",
                                text, re.I)
         if not standalone and base not in flagged_base:
             flagged_base.add(base)
@@ -128,15 +134,20 @@ def check(text: str) -> list[dict]:
             "where": m,
         })
 
-    # VAGUE_GUIDANCE
-    for m in VAGUE.finditer(text):
-        claims.append({
-            "verdict": "VAGUE_GUIDANCE",
-            "severity": "Minor",
-            "detail": (f"vague wording '{m.group(0).strip()}' — name the specific framework "
-                       f"and cite it"),
-            "where": m.group(0).strip()[:80],
-        })
+    # VAGUE_GUIDANCE — only when the sentence is clearly about REPORTING (a reporting
+    # guideline / checklist) yet names no specific framework. Gating on a reporting cue
+    # prevents firing on method-level wording like "external validation following recent
+    # best-practice recommendations", which is not a reporting-framework claim at all.
+    for s in _sentences(text):
+        m = VAGUE.search(s)
+        if m and REPORTING_CUE.search(s):
+            claims.append({
+                "verdict": "VAGUE_GUIDANCE",
+                "severity": "Minor",
+                "detail": (f"vague wording '{m.group(0).strip()}' in a reporting context — name "
+                           f"the specific framework and cite it"),
+                "where": m.group(0).strip()[:80],
+            })
 
     return claims
 
@@ -195,7 +206,7 @@ def main() -> int:
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
+        Path(args.out).write_text(json.dumps({"detector": "check_framework_naming", **result}, indent=2), encoding="utf-8")
         if not args.quiet:
             print(f"\nwrote {args.out}")
 
